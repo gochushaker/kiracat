@@ -116,6 +116,34 @@
             margin-bottom: 2rem;
         }
 
+        .meow-btn {
+            border: 0;
+            border-radius: 999px;
+            padding: 0.85rem 1.4rem;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #fff;
+            background: linear-gradient(135deg, #ff6b6b, #ff9f68);
+            box-shadow: 0 10px 25px -12px rgba(255, 107, 107, 0.8);
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.2s ease;
+        }
+
+        .meow-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 30px -12px rgba(255, 107, 107, 0.9);
+        }
+
+        .meow-btn:active {
+            transform: translateY(0);
+        }
+
+        .meow-status {
+            margin-top: 0.7rem;
+            color: var(--text-sub);
+            font-size: 0.95rem;
+        }
+
         /* 4. Bento Grid Layout (Trendy) */
         .container {
             max-width: 1200px;
@@ -259,6 +287,8 @@
     <section class="hero">
         <h1>당신의 하루를<br>고양이로 채우세요.</h1>
         <p>더 이상 심심한 일상은 없습니다. 매일매일 새로운 귀여움이 업데이트됩니다.</p>
+        <button id="meowButton" class="meow-btn" type="button">랜덤 야옹 듣기</button>
+        <p id="meowStatus" class="meow-status">버튼을 누르면 랜덤 울음소리가 재생됩니다.</p>
     </section>
 
     <div class="marquee-container">
@@ -316,6 +346,65 @@
             </div>
         </div>
     </div>
+
+    <script>
+        const meowButton = document.getElementById("meowButton");
+        const meowStatus = document.getElementById("meowStatus");
+        const meowPresets = [
+            { start: 900, end: 430, dur: 0.58 },
+            { start: 760, end: 350, dur: 0.7 },
+            { start: 1100, end: 520, dur: 0.48 },
+            { start: 680, end: 300, dur: 0.75 }
+        ];
+
+        let audioCtx;
+
+        function getAudioContext() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            return audioCtx;
+        }
+
+        function playRandomMeow() {
+            const ctx = getAudioContext();
+            const now = ctx.currentTime;
+            const preset = meowPresets[Math.floor(Math.random() * meowPresets.length)];
+
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            const filter = ctx.createBiquadFilter();
+
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(preset.start, now);
+            osc.frequency.exponentialRampToValueAtTime(preset.end, now + preset.dur);
+
+            filter.type = "lowpass";
+            filter.frequency.setValueAtTime(2200, now);
+            filter.frequency.exponentialRampToValueAtTime(700, now + preset.dur);
+
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(0.35, now + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.08, now + preset.dur * 0.6);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + preset.dur);
+
+            osc.connect(filter);
+            filter.connect(gain);
+            gain.connect(ctx.destination);
+
+            osc.start(now);
+            osc.stop(now + preset.dur);
+        }
+
+        meowButton.addEventListener("click", async function () {
+            const ctx = getAudioContext();
+            if (ctx.state === "suspended") {
+                await ctx.resume();
+            }
+            playRandomMeow();
+            meowStatus.textContent = "야옹! 다른 소리도 들어보세요.";
+        });
+    </script>
 
 </body>
 </html>
