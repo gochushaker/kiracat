@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meow World | 고양이 집사를 위한 공간</title>
+    <style>
+        /* 1. Global Reset & Variables */
+        :root {
+            --bg-color: #Fdfbf7; /* 따뜻한 크림색 배경 */
+            --text-main: #1d1d1f; /* 애플 스타일 다크 그레이 */
+            --text-sub: #86868b;
+            --accent-color: #FF6B6B; /* 산호색 포인트 */
+            --card-bg: #ffffff;
+            --radius-large: 28px;
+            --radius-medium: 16px;
+            --shadow-soft: 0 10px 40px -10px rgba(0,0,0,0.05);
+            --font-main: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        a { text-decoration: none; color: inherit; }
+        ul { list-style: none; }
+
+        /* 2. Navigation (Glassmorphism) */
+        nav {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 1200px;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 1rem 2rem;
+            border-radius: 100px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(255,255,255,0.8);
+            z-index: 1000;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+        }
+
+        .logo {
+            font-weight: 800;
+            font-size: 1.2rem;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent-color);
+            transition: color 0.3s;
+        }
+
+        .cta-btn {
+            background-color: var(--text-main);
+            color: white;
+            padding: 0.6rem 1.2rem;
+            border-radius: 100px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: transform 0.2s ease;
+        }
+
+        .cta-btn:hover {
+            transform: scale(1.05);
+            background-color: var(--accent-color);
+            border: none; 
+        }
+
+        /* 3. Hero Section */
+        .hero {
+            padding-top: 140px;
+            padding-bottom: 60px;
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            letter-spacing: -1px;
+            background: linear-gradient(45deg, #1d1d1f, #4a4a4a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--text-sub);
+            margin-bottom: 2rem;
+        }
+
+        /* 4. Bento Grid Layout (Trendy) */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px 100px;
+        }
+
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: repeat(2, 300px);
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius-large);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-soft);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            overflow: hidden;
+            position: relative;
+            cursor: pointer;
+            border: 1px solid rgba(0,0,0,0.02);
+        }
+
+        .card:hover {
+            transform: translateY(-8px) scale(1.01);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        .card img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 0;
+            transition: transform 0.5s ease;
+        }
+
+        .card:hover img {
+            transform: scale(1.1);
+        }
+
+        .card-content {
+            position: relative;
+            z-index: 1;
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(5px);
+            padding: 1rem;
+            border-radius: var(--radius-medium);
+            margin-top: auto;
+            width: fit-content;
+        }
+
+        .card h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 0.2rem;
+        }
+        
+        .card p {
+            font-size: 0.9rem;
+            color: var(--text-sub);
+        }
+
+        /* Grid Area Definitions */
+        .card-large {
+            grid-column: span 2;
+            grid-row: span 2;
+        }
+        
+        .card-wide {
+            grid-column: span 2;
+        }
+
+        .card-tall {
+            grid-row: span 2;
+        }
+
+        /* 5. Infinite Marquee (Trendy) */
+        .marquee-container {
+            background: var(--text-main);
+            color: white;
+            padding: 1rem 0;
+            overflow: hidden;
+            white-space: nowrap;
+            margin-bottom: 40px;
+            transform: rotate(-1deg);
+        }
+
+        .marquee-content {
+            display: inline-block;
+            animation: marquee 20s linear infinite;
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .bento-grid {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto;
+            }
+            .card-large, .card-wide, .card-tall {
+                grid-column: span 1;
+                grid-row: auto;
+                min-height: 250px;
+            }
+            nav {
+                width: 95%;
+                padding: 0.8rem 1.5rem;
+            }
+            .nav-links { display: none; } /* 모바일에서 메뉴 숨김 처리 */
+            h1 { font-size: 2.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">MEOW.ZIP</div>
+        <div class="nav-links">
+            <a href="#">갤러리</a>
+            <a href="#">품종 가이드</a>
+            <a href="#">집사 커뮤니티</a>
+        </div>
+        <a href="#" class="cta-btn">입양하기</a>
+    </nav>
+
+    <section class="hero">
+        <h1>당신의 하루를<br>고양이로 채우세요.</h1>
+        <p>더 이상 심심한 일상은 없습니다. 매일매일 새로운 귀여움이 업데이트됩니다.</p>
+    </section>
+
+    <div class="marquee-container">
+        <div class="marquee-content">
+            MEOW WORLD • CUTE CATS EVERYWHERE • ADOPT DON'T SHOP • LOVE YOUR CAT • MEOW WORLD • CUTE CATS EVERYWHERE • ADOPT DON'T SHOP • LOVE YOUR CAT • 
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="bento-grid">
+            <div class="card card-large">
+                <img src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Main Cat">
+                <div class="card-content">
+                    <h3>이번 주의 인기 냥이</h3>
+                    <p>가장 사랑받은 고양이를 만나보세요</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <img src="https://images.unsplash.com/photo-1573865526739-10659fec78a5?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" alt="Cat Eyes">
+                <div class="card-content">
+                    <h3>건강 관리</h3>
+                    <p>필수 체크리스트</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <img src="https://images.unsplash.com/photo-1495360019602-e001921678fe?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" alt="Sleeping Cat">
+                <div class="card-content">
+                    <h3>수면 패턴</h3>
+                    <p>왜 이렇게 많이 잘까?</p>
+                </div>
+            </div>
+
+            <div class="card card-wide">
+                <img src="https://images.unsplash.com/photo-1533738363-b7f9aef128ce?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Funny Cat">
+                <div class="card-content">
+                    <h3>집사들의 수다방</h3>
+                    <p>재미있는 에피소드를 공유해주세요</p>
+                </div>
+            </div>
+             <div class="card">
+                <img src="https://images.unsplash.com/photo-1529778873920-4da4926a7071?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" alt="Small Cat">
+                <div class="card-content">
+                    <h3>아기 고양이</h3>
+                    <p>육아 가이드</p>
+                </div>
+            </div>
+             <div class="card">
+                <img src="https://images.unsplash.com/photo-1592194996308-7b43878e84a6?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" alt="Cat Food">
+                <div class="card-content">
+                    <h3>추천 간식</h3>
+                    <p>맛있는 츄르 모음</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
